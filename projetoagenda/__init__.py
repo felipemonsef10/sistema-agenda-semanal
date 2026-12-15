@@ -4,12 +4,14 @@ from flask_bcrypt import Bcrypt
 from flask_login import LoginManager
 from flask_bcrypt import Bcrypt
 from pathlib import Path
+from secrets import token_hex
+import os
 from projetoagenda.utils import calcular_dias_semana, criar_caminho_pdfs
 
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///sistema.db'
-app.config['SECRET_KEY'] = '8c2b93336c3cc66ef84791ddaf5be051'
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY') or token_hex(16)
 
 dias_semana, intervalo_semana = calcular_dias_semana()
 CAMINHO_PDFS = Path(app.root_path) / Path('static/agendas_semanais')
