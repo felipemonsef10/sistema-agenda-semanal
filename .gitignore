@@ -15,9 +15,13 @@ wheels/
 # Variáveis de ambiente (opcional, mas recomendado)
 .env
 .env.*
+!.env.example
 
 db_manager.py
 projetoagenda/templates/teste.html
-projetoagenda/static/agendas_semanais/
 testes/
+# Banco de dados local (criado automaticamente)
 instance/
+
+# Cache do pytest
+.pytest_cache/
