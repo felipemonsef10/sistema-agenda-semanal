@@ -1,4 +1,6 @@
-from projetoagenda import app
+from projetoagenda import criar_app
 
-if __name__ == '__main__':
+app = criar_app()
+
+if __name__ == "__main__":
     app.run(debug=True)
