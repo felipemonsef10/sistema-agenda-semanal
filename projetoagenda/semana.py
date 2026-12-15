@@ -1,4 +1,5 @@
-from datetime import date, timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 NOMES_DIAS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"]
 
@@ -9,7 +10,8 @@ def dias_da_semana(hoje=None):
     Até quarta-feira, é a semana atual. De quinta em diante, já é a semana
     seguinte, para o supervisor planejar com antecedência.
     """
-    hoje = hoje or date.today()
+    # Usa o horário de Brasília: o servidor pode estar em outro fuso (ex.: UTC).
+    hoje = hoje or datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     segunda = hoje - timedelta(days=hoje.weekday())
     if hoje.weekday() >= 3:  # 3 = quinta-feira
         segunda += timedelta(days=7)

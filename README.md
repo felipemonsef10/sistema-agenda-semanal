@@ -32,6 +32,52 @@ uv run flask run         # abre em http://localhost:5000
 
 Os outros usuários são cadastrados pelo admin, na tela **Usuários**.
 
+## Publicar no PythonAnywhere
+
+Troque `SEU_USUARIO` pelo seu usuário do PythonAnywhere em todos os comandos.
+
+**1. No console Bash do PythonAnywhere** (aba *Consoles* → *Bash*):
+
+```bash
+git clone https://github.com/felipemonsef10/sistema-agenda-semanal.git
+cd sistema-agenda-semanal
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# cria o .env com uma chave secreta aleatória
+echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_hex(32))')" > .env
+
+flask --app app criar-admin
+```
+
+**2. Na aba *Web*:**
+
+1. *Add a new web app* → *Manual configuration* → *Python 3.13*.
+2. Em *Virtualenv*, coloque: `/home/SEU_USUARIO/sistema-agenda-semanal/.venv`
+3. Em *Static files*, adicione: URL `/static/` → Directory `/home/SEU_USUARIO/sistema-agenda-semanal/projetoagenda/static`
+4. Ative *Force HTTPS*.
+5. Clique no link do *WSGI configuration file*, apague tudo e cole:
+
+   ```python
+   import sys
+
+   caminho = "/home/SEU_USUARIO/sistema-agenda-semanal"
+   if caminho not in sys.path:
+       sys.path.insert(0, caminho)
+
+   from app import app as application
+   ```
+
+6. Clique em *Reload*. O site fica em `https://SEU_USUARIO.pythonanywhere.com`.
+
+**Para atualizar o site depois:** no console, `cd sistema-agenda-semanal && git pull`,
+depois `source .venv/bin/activate && pip install -r requirements.txt` (se mudaram as
+dependências) e *Reload* na aba *Web*.
+
+> No plano gratuito, o site para depois de 3 meses se você não clicar em
+> *"Run until 3 months from today"* na aba *Web*. O PythonAnywhere avisa por e-mail antes.
+
 ## Testes
 
 ```bash

@@ -50,6 +50,8 @@ sqlalchemy==2.0.48
     # via flask-sqlalchemy
 typing-extensions==4.15.0
     # via sqlalchemy
+tzdata==2026.6
+    # via sistema-agenda-semanal
 werkzeug==3.1.6
     # via
     #   flask
