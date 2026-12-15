@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_campo.html" import campo %}
+
+{% block conteudo %}
+<h1 class="h3 mb-4">Regiões</h1>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Nova região</h2>
+                <form method="post">
+                    {{ form.csrf_token }}
+                    {{ campo(form.nome) }}
+                    {{ campo(form.area) }}
+                    <button class="btn btn-primary w-100">Cadastrar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Região</th><th>Área</th><th>Usuários</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for regiao in regioes %}
+                    <tr>
+                        <td>{{ regiao.nome }}</td>
+                        <td>{{ regiao.area }}</td>
+                        <td>{{ regiao.usuarios | length }}</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.editar_regiao', id=regiao.id) }}">Editar</a>
+                            <form class="d-inline" method="post" action="{{ url_for('admin.excluir_regiao', id=regiao.id) }}"
+                                  data-confirmar="Excluir a região {{ regiao.nome }}?">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-outline-danger">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">Nenhuma região cadastrada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

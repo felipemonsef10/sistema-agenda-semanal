@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+{% set enviadas = supervisores | selectattr("id", "in", ids_com_agenda) | list %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-0">Agendas da semana</h1>
+        <span class="text-muted">Semana de {{ semana }}</span>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.baixar_zip') }}">Baixar todas (.zip)</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <div class="display-6">{{ supervisores | length }}</div>
+            <div class="text-muted">Supervisores</div>
+        </div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card text-center shadow-sm border-success"><div class="card-body">
+            <div class="display-6 text-success">{{ enviadas | length }}</div>
+            <div class="text-muted">Enviaram</div>
+        </div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card text-center shadow-sm border-warning"><div class="card-body">
+            <div class="display-6 text-warning">{{ supervisores | length - enviadas | length }}</div>
+            <div class="text-muted">Pendentes</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Supervisor</th><th>Região</th><th>Situação</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for supervisor in supervisores %}
+                <tr>
+                    <td>{{ supervisor.nome }}<br><small class="text-muted">{{ supervisor.funcao }}</small></td>
+                    <td>{{ supervisor.regiao.nome if supervisor.regiao else "-" }}</td>
+                    <td>
+                        {% if supervisor.id in ids_com_agenda %}
+                        <span class="badge text-bg-success">Enviada</span>
+                        {% else %}
+                        <span class="badge text-bg-warning">Pendente</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if supervisor.id in ids_com_agenda %}
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.ver_agenda', id=supervisor.id) }}">Ver agenda</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center text-muted py-4">Nenhum supervisor cadastrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{# Desenha a parte de um período (manhã ou tarde) de um dia. #}
+{% macro periodo(nome, rotulo, i, cidade, atividades) %}
+<div class="col-lg-6">
+    <h3 class="h6 text-uppercase text-muted">{{ rotulo }}</h3>
+    <input type="text" name="cidade_{{ nome }}" value="{{ cidade }}" id="cidade_{{ nome }}_{{ i }}"
+           class="form-control mb-2" placeholder="Cidade" required>
+
+    {% for n in linhas %}
+    {% set atividade = atividades[n] if atividades else none %}
+    <div class="input-group input-group-sm mb-1">
+        <span class="input-group-text">{{ n + 1 }}</span>
+        <select name="tipo_{{ nome }}_{{ i }}" class="form-select">
+            <option value="">Atividade...</option>
+            {% for tipo in tipos %}
+            <option {% if atividade and atividade.tipo == tipo %}selected{% endif %}>{{ tipo }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="descricao_{{ nome }}_{{ i }}" class="form-control w-50"
+               value="{{ atividade.descricao if atividade else '' }}" placeholder="Descrição" maxlength="200">
+    </div>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% block conteudo %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-0">Minha agenda</h1>
+        <span class="text-muted">Semana de {{ semana }}</span>
+    </div>
+    {% if agenda %}
+    <a class="btn btn-outline-primary" href="{{ url_for('supervisor.baixar_pdf') }}">Baixar PDF</a>
+    {% endif %}
+</div>
+
+{% if not agenda %}
+<div class="alert alert-info">Você ainda não enviou a agenda desta semana.</div>
+{% endif %}
+
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% for data in dias %}
+    {% set i = loop.index0 %}
+    {% set salvo = agenda[i] if agenda else none %}
+    <div class="card shadow-sm mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong>{{ nomes_dias[i] }} · {{ data.strftime('%d/%m/%Y') }}</strong>
+            <button type="button" class="btn btn-link btn-sm p-0 copiar-cidade" data-dia="{{ i }}">
+                Mesma cidade à tarde
+            </button>
+        </div>
+        <div class="card-body row g-4">
+            {{ periodo("manha", "Manhã", i, salvo.cidade_manha if salvo else "", salvo.atividades_do_periodo("manha") if salvo else []) }}
+            {{ periodo("tarde", "Tarde", i, salvo.cidade_tarde if salvo else "", salvo.atividades_do_periodo("tarde") if salvo else []) }}
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="barra-salvar">
+        <button class="btn btn-primary btn-lg w-100">
+            {{ "Salvar alterações" if agenda else "Enviar agenda" }}
+        </button>
+    </div>
+</form>
+{% endblock %}

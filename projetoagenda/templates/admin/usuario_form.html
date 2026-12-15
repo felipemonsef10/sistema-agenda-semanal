@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_campo.html" import campo %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <a href="{{ url_for('admin.usuarios') }}" class="text-decoration-none">&larr; Voltar</a>
+        <h1 class="h3 mb-4">{{ titulo }}</h1>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {{ form.csrf_token }}
+                    {{ campo(form.nome) }}
+                    {{ campo(form.email) }}
+                    {{ campo(form.senha) }}
+                    <div class="row">
+                        <div class="col-sm-6">{{ campo(form.funcao) }}</div>
+                        <div class="col-sm-6">{{ campo(form.regiao_id) }}</div>
+                    </div>
+                    <button class="btn btn-primary">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

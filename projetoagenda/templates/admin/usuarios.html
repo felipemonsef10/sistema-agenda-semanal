@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Usuários</h1>
+    <a class="btn btn-primary" href="{{ url_for('admin.novo_usuario') }}">Novo usuário</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Nome</th><th>E-mail</th><th>Função</th><th>Região</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                <tr>
+                    <td>{{ usuario.nome }}</td>
+                    <td>{{ usuario.email }}</td>
+                    <td>{{ usuario.funcao }}</td>
+                    <td>{{ usuario.regiao.nome if usuario.regiao else "-" }}</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.editar_usuario', id=usuario.id) }}">Editar</a>
+                        <form class="d-inline" method="post" action="{{ url_for('admin.excluir_usuario', id=usuario.id) }}"
+                              data-confirmar="Excluir {{ usuario.nome }}? As agendas dele também serão apagadas.">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

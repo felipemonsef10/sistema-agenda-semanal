@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <a href="{{ url_for('admin.painel') }}" class="text-decoration-none">&larr; Voltar</a>
+        <h1 class="h3 mb-0">{{ supervisor.nome }}</h1>
+        <span class="text-muted">Semana de {{ semana }}</span>
+    </div>
+    {% if agenda %}
+    <a class="btn btn-primary" href="{{ url_for('admin.baixar_pdf', id=supervisor.id) }}">Baixar PDF</a>
+    {% endif %}
+</div>
+
+{% for dia in agenda %}
+<div class="card shadow-sm mb-3">
+    <div class="card-header"><strong>{{ nomes_dias[loop.index0] }} · {{ dia.data.strftime('%d/%m/%Y') }}</strong></div>
+    <div class="card-body row g-4">
+        {% for periodo, rotulo, cidade in [("manha", "Manhã", dia.cidade_manha), ("tarde", "Tarde", dia.cidade_tarde)] %}
+        <div class="col-lg-6">
+            <h3 class="h6 text-uppercase text-muted">{{ rotulo }} · {{ cidade }}</h3>
+            <ul class="list-group list-group-flush">
+                {% for atividade in dia.atividades_do_periodo(periodo) if atividade.tipo or atividade.descricao %}
+                <li class="list-group-item px-0">
+                    <span class="badge text-bg-secondary me-2">{{ atividade.tipo or "-" }}</span>{{ atividade.descricao }}
+                </li>
+                {% else %}
+                <li class="list-group-item px-0 text-muted">Nenhuma atividade.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">Este supervisor ainda não enviou a agenda da semana.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{# Macro que desenha um campo do formulário com o rótulo e as mensagens de erro.
+   Uso: {{ campo(form.email) }} #}
+{% macro campo(field) %}
+<div class="mb-3">
+    {{ field.label(class="form-label") }}
+    {% set classe = "form-select" if field.type == "SelectField" else "form-control" %}
+    {{ field(class=classe ~ (" is-invalid" if field.errors else "")) }}
+    {% if field.description %}
+    <div class="form-text">{{ field.description }}</div>
+    {% endif %}
+    {% for erro in field.errors %}
+    <div class="invalid-feedback">{{ erro }}</div>
+    {% endfor %}
+</div>
+{% endmacro %}

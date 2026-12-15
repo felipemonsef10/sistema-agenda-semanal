@@ -1,0 +1,11 @@
+body {
+    background-color: #f4f6f9;
+}
+
+/* Botão de salvar da agenda fica sempre visível no rodapé da tela */
+.barra-salvar {
+    position: sticky;
+    bottom: 0;
+    padding: 1rem 0;
+    background: linear-gradient(to top, #f4f6f9 70%, transparent);
+}
